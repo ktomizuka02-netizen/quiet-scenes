@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>grainsoftly_photo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    /* ===== ベース設定 ===== */
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "YuMincho", serif;
+      color: #33363a;
+      overflow-x: hidden;
+      background: #000; /* 最初は黒 */
+    }
+
+    main {
+      min-height: 200vh;
+    }
+
+    section {
+      margin: 0;
+    }
+
+    .forest-inner > section {
+      margin-bottom: 40px;
+    }
+
+    .wrapper {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 80px 16px 40px;
+      box-sizing: border-box;
+    }
+
+    /* ===== 共通フェードイン ===== */
+    .fadein {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 1.0s ease, transform 1.0s ease;
+    }
+    .fadein.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================
+       ① 黒背景（intro）→森に変化する
+       ========================================================= */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: #050608;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 1;
+      transition: background-color 0.8s ease, opacity 0.8s ease;
+      pointer-events: none;
+    }
+
+    #intro-overlay.to-forest {
+      background-color: rgba(5, 6, 8, 0);
+    }
+
+    #intro-overlay.hidden {
+      opacity: 0;
+    }
+
+    /* タイトルカード */
+    .intro-title {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: 0.32em;
+      line-height: 2.1;
+      padding: 24px 20px;
+      background: rgba(250, 248, 242, 0.96);
+      color: #33363a;
+      border-radius: 10px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+      font-family: "YuMincho", serif;
+
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1.4s ease, transform 1.4s ease;
+    }
+
+    .intro-title.ready {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .intro-title.exit {
+      opacity: 0;
+      transform: translateY(-40px);
+    }
+
+    .vertical-sub {
+      font-size: 11px;
+      margin-top: 8px;
+      color: #747a7a;
+    }
+
+    /* =========================================================
+       ② 森だけのゾーン
+       ========================================================= */
+    .forest-view {
+      height: 140vh;
+      background-image: url("bg-forest.png");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    /* =========================================================
+       ③ 森の上に説明・写真を配置（和紙カード）
+       ========================================================= */
+    .forest-block {
+      position: relative;
+      padding: 40px 0 60px;
+      background-image: url("./bg-forest.png");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    .forest-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ===== 説明ブロック ===== */
+    .story-inner {
+      background: rgba(250, 248, 242, 0.96);
+      border-radius: 24px;
+      padding: 28px 24px;
+      color: #32363a;
+      border: 1px solid #ddd3c4;
+    }
+
+    .story-title {
+      font-size: 20px;
+      letter-spacing: 0.3em;
+      margin-bottom: 12px;
+      font-family: "YuMincho", serif;
+    }
+
+    .story-text {
+      font-size: 14px;
+      line-height: 2.0;
+      color: #424748;
+      font-family: "YuMincho", serif;
+    }
+
+    /* ===== ギャラリー ===== */
+    .scenes {
+      background: rgba(250, 248, 242, 0.96);
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid #ddd3c4;
+      color: #32363a;
+      margin-top: 32px;
+      box-sizing: border-box;
+    }
+
+    .gallery-title {
+      font-size: 13px;
+      letter-spacing: 0.25em;
+      color: #7c8483;
+      margin-bottom: 8px;
+    }
+
+    .film-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+
+    .film-card {
+      flex: 0 0 68vw;
+      max-width: 260px;
+      height: 380px;
+      scroll-snap-align: center;
+      background: #f9f6f0;
+      border-radius: 26px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+      padding: 8px;
+      position: relative;
+    }
+
+    .film-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+    }
+
+    .film-caption {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      font-size: 11px;
+      color: #fdfbf7;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+    }
+
+    /* ===== プロフィール ===== */
+    .profile {
+      background: rgba(250, 248, 242, 0.96);
+      border-radius: 18px;
+      padding: 18px 20px;
+      border: 1px solid #ddd3c4;
+      font-size: 13px;
+      line-height: 1.8;
+      color: #32363a;
+      margin-top: 32px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- 黒背景 -->
+  <div id="intro-overlay">
+    <div class="intro-title" id="intro-title">
+      静かな光と、やわらかな粒子だけを<br />
+      そっと集めておくための場所。<br />
+      <span class="vertical-sub">grainsoftly_photo / quiet scenes</span>
+    </div>
+  </div>
+
+  <main>
+
+    <!-- 森だけ -->
+    <section class="forest-view"></section>
+
+    <!-- 説明・写真ゾーン -->
+    <section class="forest-block">
+      <div class="wrapper forest-inner">
+
+        <!-- 説明 -->
+        <section class="fadein">
+          <div class="story-inner">
+            <div class="story-title">静かな景色を記録する</div>
+            <p class="story-text">
+              雨上がりの森、曇り空の水面、夕方の緑。<br />
+              派手ではないけれど、心のどこかに残るような瞬間を、
+              ゆっくりと集めています。<br />
+              iPhone 15 Pro Max と Fujifilm X100 を使って、
+              フィルムのようなトーンで記録しています。
+            </p>
+          </div>
+        </section>
+
+        <!-- ギャラリー -->
+        <section class="scenes fadein">
+          <div class="gallery-title">SCENES</div>
+          <div class="film-strip">
+            <div class="film-card">
+              <img src="./photo1.jpg" />
+              <div class="film-caption">森の静けさ / moss</div>
+            </div>
+            <div class="film-card">
+              <img src="./photo2.jpg" />
+              <div class="film-caption">水面の雨粒 / rain</div>
+            </div>
+            <div class="film-card">
+              <img src="./photo3.jpg" />
+              <div class="film-caption">光の通り道 / forest path</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- プロフィール -->
+        <section class="fadein">
+          <div class="profile">
+            Quiet Scenes  
+            @grainsoftly_photo  
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+  </main>
+
+<script>
+  // タイトル出現
+  window.addEventListener("load", () => {
+    const title = document.getElementById("intro-title");
+    requestAnimationFrame(() => title.classList.add("ready"));
+  });
+
+  // スクロールによる黒→森→消える動き
+  document.addEventListener("scroll", () => {
+    const overlay = document.getElementById("intro-overlay");
+    const title = document.getElementById("intro-title");
+    const y = window.scrollY;
+    const vh = window.innerHeight;
+
+    if (y > vh * 0.05) overlay.classList.add("to-forest");
+    else overlay.classList.remove("to-forest");
+
+    if (y > vh * 0.7) {
+      overlay.classList.add("hidden");
+      title.classList.add("exit");
+    } else {
+      overlay.classList.remove("hidden");
+      title.classList.remove("exit");
+    }
+
+    // フェードイン
+    const viewportH = window.innerHeight;
+    document.querySelectorAll(".fadein").forEach((el) => {
+      if (el.getBoundingClientRect().top < viewportH * 0.9) {
+        el.classList.add("is-visible");
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
